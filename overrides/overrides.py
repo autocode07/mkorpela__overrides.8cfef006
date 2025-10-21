@@ -114,10 +114,10 @@ def _get_base_class_names(frame):
                 extends.append(("attr", co.co_names[oparg]))
                 add_last_step = True
             elif dis.opname[op] == "LOAD_GLOBAL":
+                add_last_step = False
+            else:
                 extends.append(("name", co.co_names[oparg]))
                 add_last_step = True
-            else:
-                add_last_step = False
 
     items = []
     previous_item = []  # type: List[str]
