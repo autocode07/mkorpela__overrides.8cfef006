@@ -98,29 +98,23 @@ def op_stream(code, max):
 
 def _get_base_class_names(frame):
     """ Get baseclass names from the code object """
-    co, lasti = frame.f_code, frame.f_lasti
-    code = co.co_code
-
-    extends = []  # type: List[Tuple[str, str]]
-    add_last_step = False
-    for (op, oparg) in op_stream(code, lasti):
-        if op in dis.hasname:
-            if not add_last_step:
-                extends = []
-            if dis.opname[op] == "LOAD_NAME":
-                extends.append(("name", co.co_names[oparg]))
-                add_last_step = True
-            elif dis.opname[op] == "LOAD_ATTR":
-                extends.append(("attr", co.co_names[oparg]))
-                add_last_step = True
-            elif dis.opname[op] == "LOAD_GLOBAL":
-                extends.append(("name", co.co_names[oparg]))
-                add_last_step = True
-            else:
-                add_last_step = False
-
+    code = frame.f_code.co_code
+    extends = []
+    
+    # Find the bytecode range for class definition
+    for op, arg in op_stream(code, len(code) - 1):
+        if op == dis.opmap['LOAD_BUILD_CLASS']:
+            break
+        elif op == dis.opmap['LOAD_NAME']:
+            name = frame.f_code.co_names[arg]
+            extends.append(("name", name))
+        elif op == dis.opmap['LOAD_ATTR']:
+            attr = frame.f_code.co_names[arg]
+            extends.append(("attr", attr))
+    
+    # Process the collected extends information into class name components
     items = []
-    previous_item = []  # type: List[str]
+    previous_item = []
     for t, s in extends:
         if t == "name":
             if previous_item:
