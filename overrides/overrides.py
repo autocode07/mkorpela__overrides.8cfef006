@@ -80,8 +80,8 @@ def op_stream(code, max):
     i = [0]
 
     def next():
-        val = code[i[0]]
         i[0] += 1
+        val = code[i[0]]
         return val
 
     ext_arg = 0
