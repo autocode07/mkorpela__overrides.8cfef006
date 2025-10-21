@@ -88,12 +88,12 @@ def op_stream(code, max):
     while i[0] <= max:
         op, arg = next(), next()
         if op == dis.EXTENDED_ARG:
+            yield (op, arg + ext_arg)
+            ext_arg = 0
+        else:
             ext_arg += arg
             ext_arg <<= 8
             continue
-        else:
-            yield (op, arg + ext_arg)
-            ext_arg = 0
 
 
 def _get_base_class_names(frame):
