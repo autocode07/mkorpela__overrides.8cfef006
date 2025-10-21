@@ -35,5 +35,5 @@ class EnforceOverridesMeta(ABCMeta):
 
 
 class EnforceOverrides(metaclass=EnforceOverridesMeta):
-    "Use this as the parent class for your custom classes"
+    """Use this as the parent class for your custom classes"""
     pass
